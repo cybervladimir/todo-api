@@ -8,3 +8,4 @@
 !requirements.txt
 !.env.example
 !docker-compose.yml
+!nginx.conf
