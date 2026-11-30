@@ -7,3 +7,4 @@
 !test_app.py
 !requirements.txt
 !.env.example
+!docker-compose.yml
