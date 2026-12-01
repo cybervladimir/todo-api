@@ -4,22 +4,40 @@ Small Flask + PostgreSQL API for DevOps practice.
 
 ## Architecture
 
+# Docker Compose
+
 ```mermaid
 flowchart LR
-  df[Dockerfile] --> build[docker build]
-  src["app.py, requirements.txt<br/>(filtered by .dockerignore)"] --> build
-  build --> img([todo-api image])
-  img -->|docker run| container
+  client[Browser / curl]
 
-  subgraph container["Container (runs as appuser)"]
-    gunicorn["gunicorn :8000"] --> flask["Flask app"]
-    hc[HEALTHCHECK] -->|"GET /health"| flask
+  subgraph host["Host"]
+    port["127.0.0.1:8080"]
   end
 
-style container fill:#1e1e1e,stroke:#555,stroke-width:2px,color:#e0e0e0
+  subgraph compose["Docker Compose project"]
+    subgraph frontend["network: frontend"]
+      web["web<br/>nginx-unprivileged :8080<br/>(frontend + backend)"]
+    end
 
-  client[Client] -->|HTTP| gunicorn
-  flask -->|DATABASE_URL| db[(PostgreSQL)]
+    subgraph backend["network: backend (internal)"]
+      api["api<br/>gunicorn + Flask :8000"]
+      db[("db<br/>PostgreSQL :5432")]
+    end
+
+    vol[("volume: pg_data")]
+  end
+
+  client --> port --> web
+  web -->|"/api/ proxy_pass"| api
+  api -->|DATABASE_URL| db
+  db --- vol
+```
+### Start order
+
+```mermaid
+flowchart LR
+  db["1. db<br/>healthcheck: pg_isready"] -->|service_healthy| api["2. api<br/>healthcheck: GET /ready"]
+  api -->|service_healthy| web["3. web<br/>healthcheck: wget :8080/"]
 ```
 
 ## Run tests locally
