@@ -48,3 +48,6 @@ The password above is for a throwaway local database only.
 - DATABASE_URL  (required) e.g. postgresql://user:password@host:5432/dbname
 - LOG_LEVEL     (default INFO)
 - PORT          (dev server only, default 8000)
+
+## Known issues
+ - database url will brake if password contains special letters
