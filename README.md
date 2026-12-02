@@ -4,7 +4,7 @@ Small Flask + PostgreSQL API for DevOps practice.
 
 ## Architecture
 
-# Docker Compose
+### Docker Compose
 
 ```mermaid
 flowchart LR

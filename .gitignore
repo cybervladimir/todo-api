@@ -9,3 +9,4 @@
 !.env.example
 !docker-compose.yml
 !nginx.conf
+!.github/
