@@ -58,7 +58,7 @@ jobs:
       - run: pytest -v -rs
     
   docker-check:
-    name: Dockerfile lint
+    name: Docker lint & smoke test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -70,3 +70,8 @@ jobs:
           failure-threshold: warning
       - run: cp .env.example .env
       - run: docker compose config --quiet
+      - run: docker compose up -d --build --wait
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down -v
