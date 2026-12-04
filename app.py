@@ -72,7 +72,9 @@ def add_todo():
     if not title:
         return jsonify(error="title is required"), 400
     if len(title) > MAX_TITLE_LENGTH:
-        return jsonify(error=f"title must be at most {MAX_TITLE_LENGTH} characters"), 400
+        return jsonify(
+            error=f"title must be at most {MAX_TITLE_LENGTH} characters"
+        ), 400
 
     with get_conn() as conn:
         row = conn.execute(
