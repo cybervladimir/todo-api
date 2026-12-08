@@ -45,7 +45,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:16
+        image: postgres:19
         env:
           POSTGRES_USER: todo
           POSTGRES_PASSWORD: todo
@@ -89,8 +89,25 @@ jobs:
       - if: always()
         run: docker compose down -v
 
+  trivy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: repo scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,misconfig
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
   build-and-push:
-    needs: [gitleaks, lint, test, docker-check]
+    needs: [gitleaks, lint, test, docker-check,trivy]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     timeout-minutes: 15
     runs-on: ubuntu-latest
@@ -115,7 +132,24 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - uses: docker/build-push-action@v6
+      - name: build local image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: todo-api:release
+          cache-from: type=gha
+
+      - name: scan release (via trivy)
+        uses: aquasecurity/trivy-action@v0.36.0 
+        with:
+          image-ref: todo-api:release
+          severity: HIGH,CRTITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+      - name: image push (dockerhub)
+        uses: docker/build-push-action@v6
         with:
           context: .
           push: true
@@ -123,5 +157,3 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=min
-
-
