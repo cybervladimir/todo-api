@@ -1,4 +1,5 @@
-# trivy
+# add sha instead of tags
+# ruff, pytest are pinned inline instead of a separate requirements-dev.txt
 name: ci
 
 on:
@@ -16,6 +17,7 @@ concurrency:
 jobs:
   gitleaks:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -30,8 +32,9 @@ jobs:
 
   lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -43,9 +46,10 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     services:
       postgres:
-        image: postgres:19
+        image: postgres:19-alpine
         env:
           POSTGRES_USER: todo
           POSTGRES_PASSWORD: todo
@@ -60,7 +64,7 @@ jobs:
     env:
       DATABASE_URL: postgresql://todo:todo@localhost:5432/todo
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -73,8 +77,9 @@ jobs:
   docker-check:
     name: Docker lint & smoke test
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - uses: hadolint/hadolint-action@v3.1.0
@@ -91,8 +96,9 @@ jobs:
 
   trivy:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
 
@@ -107,13 +113,13 @@ jobs:
           exit-code: "1"
 
   build-and-push:
-    needs: [gitleaks, lint, test, docker-check,trivy]
+    needs: [gitleaks, lint, test, docker-check, trivy]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     timeout-minutes: 15
     runs-on: ubuntu-latest
     environment: secret 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
 
@@ -127,11 +133,6 @@ jobs:
             type=sha
             type=raw,value=latest,enable={{is_default_branch}}
 
-      - uses: docker/login-action@v4
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
       - name: build local image
         uses: docker/build-push-action@v6
         with:
@@ -144,9 +145,14 @@ jobs:
         uses: aquasecurity/trivy-action@v0.36.0 
         with:
           image-ref: todo-api:release
-          severity: HIGH,CRTITICAL
+          severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: "1"
+
+      - uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: image push (dockerhub)
         uses: docker/build-push-action@v6
@@ -156,4 +162,4 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
-          cache-to: type=gha,mode=min
+          cache-to: type=gha,mode=max
