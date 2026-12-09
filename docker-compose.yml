@@ -34,6 +34,7 @@ services:
   
   api:
     <<: *common
+    build: .
     image: ghcr.io/cybervladimir/todo-api:sha-803d8bc
     container_name: api
     environment:
