@@ -9,7 +9,7 @@ x-common: &common
 
 services:
   db:
-    image: "postgres:19.0-alpine3.23"
+    image: postgres:19-alpine@sha256:376cef3def623f3602935ddaa9895ed1058dab82d1e62723818fa2b98c0945fe 
     container_name: database
     <<: *common
     deploy:
@@ -34,8 +34,7 @@ services:
   
   api:
     <<: *common
-    build: . 
-    image: todo-api:1.0.1
+    image: ghcr.io/cybervladimir/todo-api:sha-803d8bc
     container_name: api
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
@@ -61,7 +60,7 @@ services:
 
   web:
     <<: *common
-    image: nginx/nginx-unprivileged:alpine3.24
+    image: nginx/nginx-unprivileged:alpine3.24@sha256:26c75ec613a4d4fb19ed4460605cfd9a835c005ef560b1bd1398ce6c3eef490e
     container_name: web
     tmpfs: ["/tmp:size=16m"]
     ports:
