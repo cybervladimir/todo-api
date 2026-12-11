@@ -132,7 +132,7 @@ jobs:
         uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5.10.0
         with:
           images: ${{ secrets.DOCKERHUB_USERNAME }}/todo-api
-          flavor: latets=false
+          flavor: latest=false
           tags: |
             type=sha
             type=semver,pattern={{version}}
