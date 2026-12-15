@@ -1,4 +1,5 @@
 *
+!requirements-dev.txt
 !.gitignore
 !.dockerignore
 !Dockerfile
