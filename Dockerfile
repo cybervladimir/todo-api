@@ -1,5 +1,5 @@
 # ---build---
-FROM python:3.11-slim-bookworm AS builder
+FROM python:3.12.16-slim-bookworm AS builder
 
 WORKDIR /build
 
@@ -11,7 +11,7 @@ RUN pip3 install --no-cache-dir -r requirements.txt \
     && pip3 uninstall -y setuptools wheel pip
 
 # ---runtime---
-FROM python:3.11-slim-bookworm AS runtime 
+FROM python:3.12.16-slim-bookworm AS runtime 
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
