@@ -2,6 +2,8 @@
 !web/
 web/*
 !web/Dockerfile
+!web/index.html
+!web/nginx.conf
 !requirements-dev.txt
 !index.html
 !.gitignore
