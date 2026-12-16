@@ -14,7 +14,8 @@ RUN pip3 install --no-cache-dir -r requirements.txt \
 FROM python:3.12.16-slim-bookworm AS runtime 
 
 ENV PYTHONUNBUFFERED=1 \
-    PYTHONDONTWRITEBYTECODE=1
+    PYTHONDONTWRITEBYTECODE=1 \
+    WEB_CONCURRENCY=2
 
 WORKDIR /app
 

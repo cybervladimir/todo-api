@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Todo</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root { color-scheme: light dark; }
+    body { font-family: system-ui, sans-serif; max-width: 32rem; margin: 2rem auto; padding: 0 1rem; }
+    form, li { display: flex; gap: .5rem; align-items: center; }
+    ul { list-style: none; padding: 0; }
+    li { padding: .25rem 0; }
+    input[type="text"], li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    li.done span { text-decoration: line-through; opacity: .6; }
+  </style>
+</head>
+<body>
+  <h1>Todo</h1>
+
+  <form id="form">
+    <input type="text" id="title" maxlength="200" placeholder="New todo" aria-label="New todo" required>
+    <button>Add</button>
+  </form>
+
+  <p id="error" role="alert"></p>
+  <ul id="list"></ul>
+
+  <script>
+    const form = document.getElementById("form");
+    const input = document.getElementById("title");
+    const list = document.getElementById("list");
+    const error = document.getElementById("error");
+
+    // nginx proxies /api/ to the Flask app and strips the prefix
+    async function api(path, method = "GET", body) {
+      const res = await fetch("/api" + path, {
+        method,
+        headers: body ? { "Content-Type": "application/json" } : {},
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || `Request failed (${res.status})`);
+      }
+      return res.status === 204 ? null : res.json();
+    }
+
+    // Runs an action, reloads the list, shows any error
+    async function run(action) {
+      error.textContent = "";
+      try {
+        if (action) await action();
+        const todos = await api("/todos");
+        list.replaceChildren(...todos.map(render));
+      } catch (err) {
+        error.textContent = err.message;
+      }
+    }
+
+    // textContent (not innerHTML) prevents XSS from todo titles
+    function render(todo) {
+      const li = document.createElement("li");
+      li.classList.toggle("done", todo.done);
+
+      const check = document.createElement("input");
+      check.type = "checkbox";
+      check.checked = todo.done;
+      check.setAttribute("aria-label", "Done: " + todo.title);
+      check.onchange = () =>
+        run(() => api(`/todos/${todo.id}`, "PATCH", { done: check.checked }));
+
+      const title = document.createElement("span");
+      title.textContent = todo.title;
+
+      const del = document.createElement("button");
+      del.textContent = "Delete";
+      del.onclick = () => run(() => api(`/todos/${todo.id}`, "DELETE"));
+
+      li.append(check, title, del);
+      return li;
+    }
+
+    form.onsubmit = (event) => {
+      event.preventDefault();
+      run(async () => {
+        await api("/todos", "POST", { title: input.value });
+        input.value = "";
+      });
+    };
+
+    run();
+  </script>
+</body>
+</html>
