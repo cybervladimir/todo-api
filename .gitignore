@@ -1,6 +1,9 @@
 *
+!web/
+web/*
 !web/Dockerfile
 !requirements-dev.txt
+!index.html
 !.gitignore
 !.dockerignore
 !Dockerfile
