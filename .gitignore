@@ -1,21 +1,28 @@
 *
+
+# web
 !web/
 web/*
 !web/Dockerfile
 !web/index.html
 !web/nginx.conf
-!requirements-dev.txt
 !index.html
-!.gitignore
-!.dockerignore
-!Dockerfile
-!README.md
+
+# app
+!requirements-dev.txt
 !app.py
 !test_app.py
 !requirements.txt
 !.env.example
-!docker-compose.yml
-!nginx.conf
+
+# repo
 !.github
 !.github/**
+!.gitignore
+!README.md
 
+# docker
+!.dockerignore
+!docker-compose.prod.yml
+!Dockerfile
+!docker-compose.yml
