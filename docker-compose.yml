@@ -63,6 +63,7 @@ services:
     build: ./web
     container_name: web
     tmpfs: ["/tmp:size=16m"]
+    read_only: true
     ports:
       - "127.0.0.1:8080:8080"
     networks: [frontend, backend]
@@ -80,8 +81,6 @@ services:
     deploy:
       resources:
         limits: {cpus: "0.25", memory: "128M"}
-
-
 
 volumes:
   pg_data:
