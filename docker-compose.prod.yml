@@ -1,0 +1,93 @@
+#common logging conf
+x-common: &common
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  db:
+    image: postgres:19-alpine@sha256:376cef3def623f3602935ddaa9895ed1058dab82d1e62723818fa2b98c0945fe 
+    container_name: database
+    <<: *common
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: "512M"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB is required}
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"] 
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    stop_grace_period: 30s
+    volumes:
+      - pg_data:/var/lib/postgresql
+  
+  api:
+    <<: *common
+    image: cybervladimir/todo-api:${IMAGE_TAG:-latest} # change tag in .env 
+    container_name: api
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      LOG_LEVEL: INFO
+    networks: [backend]
+    depends_on:
+      db:
+        condition: service_healthy
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ["/tmp:size=16m"] # gunicorn needs a writable temp dir
+    read_only: true
+    stop_grace_period: 30s
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits: {cpus: "1.00", memory: "512M"}
+
+  web:
+    <<: *common
+    image: cybervladimir/todo-web:${IMAGE_TAG:-latest} # change tag in .env
+    container_name: web
+    tmpfs: ["/tmp:size=16m"]
+    read_only: true
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks: [frontend, backend]
+    depends_on:
+      api:
+        condition: service_healthy
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits: {cpus: "0.25", memory: "128M"}
+
+
+
+volumes:
+  pg_data:
+
+networks:
+  backend:
+    internal: true
+  frontend:

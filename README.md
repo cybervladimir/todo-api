@@ -2,6 +2,8 @@
 
 Small Flask + PostgreSQL API for DevOps practice.
 
+
+
 ## Architecture
 
 ### Docker Compose
@@ -52,9 +54,23 @@ pytest
 ```
 The password above is for a throwaway local database only.
 
-## Docker-compose quick start
+# Clone repo
+
 ```bash
-cp .env.example .env && docker compose up -d --build 
+git clone [https://github.com/cybervladimir/todo-api.git](https://github.com/cybervladimir/todo-api.git)
+cd todo-api
+```
+
+## Docker-compose quick start
+Pulls images from Docker Hub without building locally:
+```bash
+cp .env.example .env
+docker compose -f docker-compose.prod.yml up -d
+```
+Build localy
+```bash
+cp .env.example .env
+docker compose up -d --build 
 ```
 
 ## CI/CD
