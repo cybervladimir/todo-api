@@ -199,8 +199,27 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: type=gha,mode=max,scope=${{ matrix.name }}
 
+  docker-prod-check:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - run: cp .env.example .env
+      - run: echo "IMAGE_TAG=sha-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+      - run: docker compose -f docker-compose.prod.yml config --quiet
+      - run: docker compose -f docker-compose.prod.yml pull
+      - run: docker compose -f docker-compose.prod.yml up -d --wait --wait-timeout 120
+      - if: failure()
+        run: docker compose -f docker-compose.prod.yml logs
+      - if: always()
+        run: docker compose -f docker-compose.prod.yml down -v --remove-orphans
+
   release:
-    needs: [build-and-push]
+    needs: [build-and-push, docker-prod-check]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     timeout-minutes: 5
