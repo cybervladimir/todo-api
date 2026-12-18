@@ -168,6 +168,8 @@ jobs:
           context: ${{ matrix.context }}
           file: ${{ matrix.file }}
           load: true
+          pull: true
+          no-cache: ${{ startsWith(github.ref, 'refs/tags/') }}
           tags: ${{ matrix.name }}:release
           cache-from: type=gha,scope=${{ matrix.name }}
 
@@ -190,6 +192,8 @@ jobs:
           context: ${{ matrix.context }}
           file: ${{ matrix.file }}
           push: true
+          pull: true
+          no-cache: ${{ startsWith(github.ref, 'refs/tags/') }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=${{ matrix.name }}
