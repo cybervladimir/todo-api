@@ -1,5 +1,3 @@
-# ruff, pytest are pinned inline instead of a separate requirements-dev.txt
-# refactor lint for optimization.(astral-sh/ruff-action)
 name: ci
 
 on:

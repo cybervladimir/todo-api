@@ -46,7 +46,7 @@ flowchart LR
 ```bash
 docker run -d --name todo-db -p 5432:5432 \
   -e POSTGRES_USER=todo -e POSTGRES_PASSWORD=todo -e POSTGRES_DB=todo \
-  postgres:16
+  postgres:19-alpine
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt pytest
 export DATABASE_URL=postgresql://todo:todo@localhost:5432/todo
@@ -54,10 +54,10 @@ pytest
 ```
 The password above is for a throwaway local database only.
 
-# Clone repo
+## Clone repo
 
 ```bash
-git clone [https://github.com/cybervladimir/todo-api.git](https://github.com/cybervladimir/todo-api.git)
+git clone https://github.com/cybervladimir/todo-api.git
 cd todo-api
 ```
 
@@ -67,7 +67,7 @@ Pulls images from Docker Hub without building locally:
 cp .env.example .env
 docker compose -f docker-compose.prod.yml up -d
 ```
-Build localy
+Build locally
 ```bash
 cp .env.example .env
 docker compose up -d --build 
@@ -80,7 +80,7 @@ GitHub Actions workflow (`.github/workflows/ci.yml`):
 | Event | Jobs |
 | :--- | :--- |
 | **Pull Request** | `gitleaks`, `lint` (ruff), `test` (pytest + Postgres), `docker-check` (hadolint + compose smoke test), `trivy` (fs scan) |
-| **Push to `main`** | All checks above → build image → Trivy image scan → push to Docker Hub (`sha` tag) |
+| **Push to `main`** | All checks above → build images → Trivy image scan → push to Docker Hub (`sha` tag) → test docker-compose.prod with actual images |
 | **Tag `v*`** | All checks above → build, scan & push (`semver` + `latest` tags) → GitHub Release |
 
 ### Releases
@@ -107,4 +107,4 @@ Pre-release tags (e.g. `v1.0.0-rc1`) are published as GitHub Pre-releases and do
 - PORT          (dev server only, default 8000)
 
 ## Known issues
- - database url will brake if password contains special letters
+ - database url will break if password contains special letters
